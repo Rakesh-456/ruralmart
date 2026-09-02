@@ -9,6 +9,7 @@ public enum Category {
     SNACKS,
     BEVERAGES,
     PERSONAL_CARE,
-    HOUSEHOLD
+    HOUSEHOLD,
+    GRAINS
 
 }

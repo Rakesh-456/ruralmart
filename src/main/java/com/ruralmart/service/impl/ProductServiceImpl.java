@@ -8,7 +8,7 @@ import com.ruralmart.enums.Category;
 import com.ruralmart.enums.ProductStatus;
 import com.ruralmart.exception.ProductNotFoundException;
 import com.ruralmart.exception.UnauthorizedProductAccessException;
-import com.ruralmart.repository.ProductRepo;
+import com.ruralmart.repository.ProductRepository;
 import com.ruralmart.repository.ShopRepository;
 import com.ruralmart.repository.UserRepository;
 import com.ruralmart.response.DashboardResponse;
@@ -27,15 +27,15 @@ import java.util.List;
 @Service
 public class ProductServiceImpl implements ProductService {
 
-    private final ProductRepo productRepo;
+    private final ProductRepository productRepository;
     private final UserRepository userRepository;
     private final ShopRepository shopRepository;
 
-    public ProductServiceImpl(ProductRepo productRepo,
+    public ProductServiceImpl(ProductRepository productRepository,
                               UserRepository userRepository,
                               ShopRepository shopRepository) {
 
-        this.productRepo = productRepo;
+        this.productRepository = productRepository;
         this.userRepository = userRepository;
         this.shopRepository = shopRepository;
     }
@@ -70,14 +70,14 @@ public class ProductServiceImpl implements ProductService {
         Shop shop = getCurrentUserShop();
         product.setShop(shop);
         product.setStatus(ProductStatus.ACTIVE);
-        Product savedProduct = productRepo.save(product);
+        Product savedProduct = productRepository.save(product);
         return mapToResponse(savedProduct);
     }
 
     @Override
     public List<ProductResponse> getAllProducts() {
 
-        return productRepo.findAll()
+        return productRepository.findAll()
                 .stream()
                 .map(this::mapToResponse)
                 .toList();
@@ -86,7 +86,7 @@ public class ProductServiceImpl implements ProductService {
     @Override
     public ProductResponse getProductById(Long id) {
 
-        Product product = productRepo.findById(id)
+        Product product = productRepository.findById(id)
                 .orElseThrow(() ->
                         new ProductNotFoundException(
                                 "Product not found with id : " + id));
@@ -98,7 +98,7 @@ public class ProductServiceImpl implements ProductService {
     public ProductResponse updateProduct(Long id,
                                          ProductRequest request) {
 
-        Product product = productRepo.findById(id)
+        Product product = productRepository.findById(id)
                 .orElseThrow(() ->
                         new ProductNotFoundException(
                                 "Product not found with id : " + id));
@@ -119,27 +119,27 @@ public class ProductServiceImpl implements ProductService {
         product.setUnit(request.getUnit());
         product.setImageUrl(request.getImageUrl());
 
-        Product updatedProduct = productRepo.save(product);
+        Product updatedProduct = productRepository.save(product);
 
         return mapToResponse(updatedProduct);
     }
 
     @Override
     public void deleteProduct(Long id) {
-        Product product = productRepo.findById(id) .orElseThrow(() ->
+        Product product = productRepository.findById(id) .orElseThrow(() ->
                 new ProductNotFoundException( "Product not found with id : " + id));
         Shop currentUserShop = getCurrentUserShop();
         if (!product.getShop().getId().equals(currentUserShop.getId())) {
             throw new UnauthorizedProductAccessException
                     ( "You cannot delete another shop's product");
         }
-        productRepo.delete(product);
+        productRepository.delete(product);
     }
 
     @Override
     public List<ProductResponse> searchProductsByCategory(Category category) {
 
-        return productRepo.searchByCategory(category)
+        return productRepository.searchByCategory(category)
                 .stream()
                 .map(this::mapToResponse)
                 .toList();
@@ -148,7 +148,7 @@ public class ProductServiceImpl implements ProductService {
     @Override
     public List<ProductResponse> searchProducts(String keyword) {
 
-        return productRepo.searchProducts(keyword)
+        return productRepository.searchProducts(keyword)
                 .stream()
                 .map(this::mapToResponse)
                 .toList();
@@ -159,7 +159,7 @@ public class ProductServiceImpl implements ProductService {
 
         Pageable pageable = PageRequest.of(page, size);
 
-        return productRepo.findAll(pageable)
+        return productRepository.findAll(pageable)
                 .map(this::mapToResponse);
     }
 
@@ -184,7 +184,7 @@ public class ProductServiceImpl implements ProductService {
 
         Shop shop = getCurrentUserShop();
 
-        return productRepo.findByShop(shop)
+        return productRepository.findByShop(shop)
                 .stream()
                 .map(this::mapToResponse)
                 .toList();
@@ -195,16 +195,16 @@ public class ProductServiceImpl implements ProductService {
 
         Shop shop = getCurrentUserShop();
 
-        long totalProducts = productRepo.countByShop(shop);
+        long totalProducts = productRepository.countByShop(shop);
 
         long activeProducts =
-                productRepo.countByShopAndStatus(shop, ProductStatus.ACTIVE);
+                productRepository.countByShopAndStatus(shop, ProductStatus.ACTIVE);
 
         long inactiveProducts =
-                productRepo.countByShopAndStatus(shop, ProductStatus.INACTIVE);
+                productRepository.countByShopAndStatus(shop, ProductStatus.INACTIVE);
 
         long outOfStockProducts =
-                productRepo.countByShopAndStock(shop, 0);
+                productRepository.countByShopAndStock(shop, 0);
 
         return new DashboardResponse(
                 totalProducts,

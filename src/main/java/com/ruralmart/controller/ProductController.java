@@ -33,6 +33,8 @@ public class ProductController {
     public ProductResponse addProduct(
             @Valid @RequestBody ProductRequest request) {
 
+        System.out.println("🔥 ADD PRODUCT CONTROLLER REACHED");
+
         Product product = new Product();
 
         product.setName(request.getName());

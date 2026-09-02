@@ -80,6 +80,9 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/api/auth/**").permitAll()
+                        .requestMatchers("/api/cart/**")
+                        .hasAuthority("CUSTOMER")
+                    //  .requestMatchers("/error").permitAll()   // NEW - let real error bodies (400, 500, etc.) through untouched
 
                         .requestMatchers(HttpMethod.GET, "/api/products/my-shop").hasAuthority("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/products/dashboard").hasAuthority("ADMIN")
