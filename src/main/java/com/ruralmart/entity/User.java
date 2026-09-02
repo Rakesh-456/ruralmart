@@ -1,5 +1,6 @@
 package com.ruralmart.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.ruralmart.enums.Role;
 import jakarta.persistence.*;
 import org.springframework.security.core.GrantedAuthority;
@@ -19,7 +20,11 @@ public class User implements UserDetails {
         return List.of(new SimpleGrantedAuthority(role.name()));
     }
 
+    // SECURITY FIX: this entity is currently returned directly (nested
+    // as Shop.owner) from ShopController. Without @JsonIgnore, Jackson
+    // serializes the BCrypt hash into the JSON response body.
     @Override
+    @JsonIgnore
     public String getPassword() {
         return password;
     }

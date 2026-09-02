@@ -63,7 +63,22 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 UserDetails userDetails =
                         userDetailsService.loadUserByUsername(email);
 
-                if (jwtService.isTokenValid(jwt, userDetails.getUsername())) {
+                // SECURITY FIX: the JWT signature/expiry being valid only
+                // proves the token was legitimately issued at some point -
+                // it says nothing about whether the account is still
+                // enabled/unlocked *right now*. Without this check, a
+                // disabled/locked account keeps working via any JWT it
+                // obtained before being disabled, for the full token
+                // lifetime. Login (UserServiceImpl, via
+                // DaoAuthenticationProvider) already enforces this at
+                // authentication time; this enforces it on every
+                // subsequent request too.
+                boolean accountUsable = userDetails.isEnabled()
+                        && userDetails.isAccountNonLocked()
+                        && userDetails.isAccountNonExpired()
+                        && userDetails.isCredentialsNonExpired();
+
+                if (accountUsable && jwtService.isTokenValid(jwt, userDetails.getUsername())) {
 
                     UsernamePasswordAuthenticationToken authentication =
                             new UsernamePasswordAuthenticationToken(
@@ -78,6 +93,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     SecurityContextHolder.getContext()
                             .setAuthentication(authentication);
                 }
+                // If the account isn't usable, we deliberately leave the
+                // SecurityContext empty rather than authenticating - the
+                // request then falls through as unauthenticated, and
+                // protected endpoints correctly return 401 via
+                // JwtAuthenticationEntryPoint.
             }
         } catch (JwtException | IllegalArgumentException | org.springframework.security.core.userdetails.UsernameNotFoundException ex) {
             // Invalid/expired/malformed token, or a token for a user that

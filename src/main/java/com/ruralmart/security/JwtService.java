@@ -70,5 +70,4 @@ public class JwtService {
 
         return username.equals(email) && !isTokenExpired(token);
     }
-
 }

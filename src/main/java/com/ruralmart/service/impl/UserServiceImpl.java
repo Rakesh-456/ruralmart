@@ -17,6 +17,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import com.ruralmart.dto.LoginRequest;
 import com.ruralmart.response.LoginResponse;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import com.ruralmart.dto.UserUpdateRequest;
@@ -37,15 +39,22 @@ public class UserServiceImpl implements UserService {
     // - phone number plays no part in OTP verification.
     private final OtpService otpService;
 
+    // Used by login() to delegate credential + account-status checking to
+    // Spring Security's DaoAuthenticationProvider (see SecurityConfig)
+    // instead of manually comparing BCrypt hashes.
+    private final AuthenticationManager authenticationManager;
+
     public UserServiceImpl(UserRepository userRepository,
                            PasswordEncoder passwordEncoder,
                            JwtService jwtService,
-                           OtpService otpService) {
+                           OtpService otpService,
+                           AuthenticationManager authenticationManager) {
 
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
         this.otpService = otpService;
+        this.authenticationManager = authenticationManager;
     }
 
     // Step 1 of registration - email OTP only.
@@ -97,20 +106,28 @@ public class UserServiceImpl implements UserService {
         );
     }
 
-    // UNCHANGED: OTP is not involved in login at all. Existing JWT flow
-    // preserved exactly - verify credentials, generateToken, return.
+    // OTP is not involved in login at all - unchanged.
+    // SECURITY FIX: previously did a manual
+    // passwordEncoder.matches(...) against the repository result, which
+    // never checked isEnabled()/isAccountNonLocked()/etc. Delegating to
+    // AuthenticationManager routes through the DaoAuthenticationProvider
+    // configured in SecurityConfig, which uses CustomUserDetailsService
+    // and enforces the full UserDetails account-status contract as part
+    // of authenticate() - a disabled/locked account now correctly fails
+    // login even with the right password.
     @Override
     public LoginResponse login(LoginRequest request) {
 
-        User user = userRepository.findByEmail(request.getEmail())
-                .orElseThrow(() ->
-                        new RuntimeException("Invalid email or password"));
+        Authentication authentication = authenticationManager.authenticate(
+                new UsernamePasswordAuthenticationToken(
+                        request.getEmail(),
+                        request.getPassword()
+                )
+        );
 
-        if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
-            throw new RuntimeException("Invalid email or password");
-        }
+        String email = authentication.getName();
 
-        String token = jwtService.generateToken(user.getEmail());
+        String token = jwtService.generateToken(email);
 
         return new LoginResponse(
                 token,

@@ -1,14 +1,11 @@
 package com.ruralmart.controller;
 
+import com.ruralmart.dto.ChangePasswordRequest;
 import com.ruralmart.dto.UserUpdateRequest;
 import com.ruralmart.response.UserResponse;
 import com.ruralmart.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
-import com.ruralmart.dto.ChangePasswordRequest;
-import jakarta.validation.Valid;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 
 @RestController
 @RequestMapping("/api/users")

@@ -43,7 +43,6 @@ public class ProductController {
         product.setBrand(request.getBrand());
         product.setUnit(request.getUnit());
         product.setImageUrl(request.getImageUrl());
-        System.out.println("Inside addProduct Controller");
 
         return service.addProduct(product);
     }
@@ -68,8 +67,8 @@ public class ProductController {
 
     @DeleteMapping("/{id}")
     public String deleteProduct(@PathVariable long id){
-       service.deleteProduct(id);
-       return "Product deleted Successfully";
+        service.deleteProduct(id);
+        return "Product deleted Successfully";
     }
 
     @GetMapping("/search")
