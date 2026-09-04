@@ -3,7 +3,7 @@ package com.ruralmart.config;
 import com.ruralmart.security.JwtAccessDeniedHandler;
 import com.ruralmart.security.JwtAuthenticationEntryPoint;
 import com.ruralmart.security.JwtAuthenticationFilter;
-import com.ruralmart.service.CustomUserDetailsService;
+import com.ruralmart.service.impl.ProductServiceImpl;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -47,7 +47,7 @@ public class SecurityConfig {
     // are enforced automatically at login.
     @Bean
     public DaoAuthenticationProvider authenticationProvider(
-            CustomUserDetailsService customUserDetailsService,
+            ProductServiceImpl.CustomUserDetailsService customUserDetailsService,
             PasswordEncoder passwordEncoder) {
 
         DaoAuthenticationProvider provider =
@@ -81,6 +81,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/api/auth/**").permitAll()
                         .requestMatchers("/api/cart/**")
+                        .hasAuthority("CUSTOMER")
+                        .requestMatchers("/api/orders/**")
                         .hasAuthority("CUSTOMER")
                     //  .requestMatchers("/error").permitAll()   // NEW - let real error bodies (400, 500, etc.) through untouched
 

@@ -1,13 +1,15 @@
 package com.ruralmart.response;
 
+import java.math.BigDecimal;
+
 public class CartItemResponse {
 
     private Long itemId;
     private Long productId;
     private String productName;
-    private double price;
+    private BigDecimal price;
     private int quantity;
-    private double subtotal;
+    private BigDecimal subtotal;
 
     public CartItemResponse() {
     }
@@ -36,11 +38,11 @@ public class CartItemResponse {
         this.productName = productName;
     }
 
-    public double getPrice() {
+    public BigDecimal getPrice() {
         return price;
     }
 
-    public void setPrice(double price) {
+    public void setPrice(BigDecimal price) {
         this.price = price;
     }
 
@@ -52,11 +54,11 @@ public class CartItemResponse {
         this.quantity = quantity;
     }
 
-    public double getSubtotal() {
+    public BigDecimal getSubtotal() {
         return subtotal;
     }
 
-    public void setSubtotal(double subtotal) {
+    public void setSubtotal(BigDecimal subtotal) {
         this.subtotal = subtotal;
     }
 }

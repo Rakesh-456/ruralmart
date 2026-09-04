@@ -1,12 +1,13 @@
 package com.ruralmart.response;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 public class CartResponse {
 
     private Long cartId;
     private List<CartItemResponse> items;
-    private double total;
+    private BigDecimal total;
 
     public CartResponse() {
     }
@@ -27,11 +28,11 @@ public class CartResponse {
         this.items = items;
     }
 
-    public double getTotal() {
+    public BigDecimal getTotal() {
         return total;
     }
 
-    public void setTotal(double total) {
+    public void setTotal(BigDecimal total) {
         this.total = total;
     }
 }

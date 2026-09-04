@@ -1,8 +1,11 @@
 package com.ruralmart.dto;
 
+import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import com.ruralmart.enums.Category;
+
+import java.math.BigDecimal;
 
 public class ProductRequest {
 
@@ -15,7 +18,8 @@ public class ProductRequest {
     private Category category;
 
     @Min(value = 1, message = "Price must be greater than 0")
-    private double price;
+    @DecimalMin(value = "0.0")
+    private BigDecimal price;
 
     @Min(value = 0, message = "Stock cannot be negative")
     private int stock;
@@ -32,7 +36,7 @@ public class ProductRequest {
     public ProductRequest() {
     }
 
-    public ProductRequest(String name, String description, Category category, double price, int stock, String brand, String unit, String imageUrl) {
+    public ProductRequest(String name, String description, Category category, BigDecimal price, int stock, String brand, String unit, String imageUrl) {
         this.name = name;
         this.description = description;
         this.category = category;
@@ -53,7 +57,7 @@ public class ProductRequest {
         return stock;
     }
 
-    public double getPrice() {
+    public BigDecimal getPrice() {
         return price;
     }
 
@@ -85,7 +89,7 @@ public class ProductRequest {
         this.category = category;
     }
 
-    public void setPrice(double price) {
+    public void setPrice(BigDecimal price) {
         this.price = price;
     }
 

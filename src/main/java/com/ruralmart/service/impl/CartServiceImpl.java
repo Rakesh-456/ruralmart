@@ -16,6 +16,8 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
+
 @Service
 public class CartServiceImpl implements CartService {
 
@@ -45,8 +47,10 @@ public class CartServiceImpl implements CartService {
         // 2. Find the user's cart
         Cart cart = cartRepository.findByUser_Id(user.getId())
                 .orElseGet(() -> {
+
                     Cart newCart = new Cart();
                     newCart.setUser(user);
+
                     return cartRepository.save(newCart);
                 });
 
@@ -57,6 +61,7 @@ public class CartServiceImpl implements CartService {
 
         // 4. Check stock
         if (request.getQuantity() > product.getStock()) {
+
             throw new RuntimeException("Insufficient stock");
         }
 
@@ -73,9 +78,11 @@ public class CartServiceImpl implements CartService {
         if (cartItem != null) {
 
             int newQuantity =
-                    cartItem.getQuantity() + request.getQuantity();
+                    cartItem.getQuantity()
+                            + request.getQuantity();
 
             if (newQuantity > product.getStock()) {
+
                 throw new RuntimeException("Insufficient stock");
             }
 
@@ -130,8 +137,14 @@ public class CartServiceImpl implements CartService {
                     itemResponse.setPrice(product.getPrice());
                     itemResponse.setQuantity(item.getQuantity());
 
-                    double subtotal =
-                            product.getPrice() * item.getQuantity();
+                    // Calculate subtotal
+                    BigDecimal subtotal =
+                            product.getPrice()
+                                    .multiply(
+                                            BigDecimal.valueOf(
+                                                    item.getQuantity()
+                                            )
+                                    );
 
                     itemResponse.setSubtotal(subtotal);
 
@@ -142,9 +155,12 @@ public class CartServiceImpl implements CartService {
         response.setItems(itemResponses);
 
         // 5. Calculate total
-        double total = itemResponses.stream()
-                .mapToDouble(CartItemResponse::getSubtotal)
-                .sum();
+        BigDecimal total = itemResponses.stream()
+                .map(CartItemResponse::getSubtotal)
+                .reduce(
+                        BigDecimal.ZERO,
+                        BigDecimal::add
+                );
 
         response.setTotal(total);
 
@@ -152,74 +168,103 @@ public class CartServiceImpl implements CartService {
     }
 
     @Override
-    public CartResponse updateItem(Long itemId, int quantity) {
+    public CartResponse updateItem(
+            Long itemId,
+            int quantity) {
 
+        // 1. Get logged-in user
         User user = getLoggedInUser();
 
+        // 2. Validate quantity
         if (quantity < 1) {
-            throw new RuntimeException("Quantity must be at least 1");
+
+            throw new RuntimeException(
+                    "Quantity must be at least 1");
         }
 
+        // 3. Find user's cart
         Cart cart = cartRepository.findByUser_Id(user.getId())
                 .orElseThrow(() ->
                         new RuntimeException("Cart not found"));
 
+        // 4. Find cart item
         CartItem cartItem = cartItemRepository.findById(itemId)
                 .orElseThrow(() ->
                         new RuntimeException("Cart item not found"));
 
-        // Ownership check
-        if (!cartItem.getCart().getId().equals(cart.getId())) {
+        // 5. Ownership check
+        if (!cartItem.getCart()
+                .getId()
+                .equals(cart.getId())) {
+
             throw new RuntimeException(
                     "You cannot update this cart item");
         }
 
+        // 6. Get product
         Product product = cartItem.getProduct();
 
-        // Stock check
+        // 7. Stock check
         if (quantity > product.getStock()) {
-            throw new RuntimeException("Insufficient stock");
+
+            throw new RuntimeException(
+                    "Insufficient stock");
         }
 
+        // 8. Update quantity
         cartItem.setQuantity(quantity);
 
+        // 9. Save cart item
         cartItemRepository.save(cartItem);
 
+        // 10. Return updated cart
         return getCart();
     }
 
     @Override
     public void removeItem(Long itemId) {
 
+        // 1. Get logged-in user
         User user = getLoggedInUser();
 
+        // 2. Find user's cart
         Cart cart = cartRepository.findByUser_Id(user.getId())
                 .orElseThrow(() ->
                         new RuntimeException("Cart not found"));
 
+        // 3. Find cart item
         CartItem cartItem = cartItemRepository.findById(itemId)
                 .orElseThrow(() ->
                         new RuntimeException("Cart item not found"));
 
-        // Make sure this item belongs to the logged-in user's cart
-        if (!cartItem.getCart().getId().equals(cart.getId())) {
-            throw new RuntimeException("You cannot remove this cart item");
+        // 4. Ownership check
+        if (!cartItem.getCart()
+                .getId()
+                .equals(cart.getId())) {
+
+            throw new RuntimeException(
+                    "You cannot remove this cart item");
         }
 
+        // 5. Delete cart item
         cartItemRepository.delete(cartItem);
     }
 
     @Override
     public void clearCart() {
 
+        // 1. Get logged-in user
         User user = getLoggedInUser();
 
+        // 2. Find user's cart
         Cart cart = cartRepository.findByUser_Id(user.getId())
                 .orElseThrow(() ->
                         new RuntimeException("Cart not found"));
 
+        // 3. Remove all items
         cart.getItems().clear();
 
+        // 4. Save cart
         cartRepository.save(cart);
     }
 

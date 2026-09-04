@@ -6,6 +6,7 @@ import com.ruralmart.enums.Category;
 import com.ruralmart.enums.ProductStatus;
 import jakarta.persistence.OneToMany;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @Entity
@@ -29,8 +30,8 @@ public class    Product {
     @Enumerated(EnumType.STRING)
     private Category category;
 
-    @Column(nullable = false)
-    private double price;
+    @Column(nullable = false, precision = 10, scale = 2)
+    private BigDecimal price;
 
     private int stock;
 
@@ -47,7 +48,7 @@ public class    Product {
     }
 
     public Product(Long id, String name, String description, Category category,
-                   double price, int stock, String brand,
+                   BigDecimal price, int stock, String brand,
                    String unit, String imageUrl, ProductStatus status, Shop shop) {
 
         this.id = id;
@@ -97,11 +98,11 @@ public class    Product {
         this.category = category;
     }
 
-    public double getPrice() {
+    public BigDecimal getPrice() {
         return price;
     }
 
-    public void setPrice(double price) {
+    public void setPrice(BigDecimal price) {
         this.price = price;
     }
 

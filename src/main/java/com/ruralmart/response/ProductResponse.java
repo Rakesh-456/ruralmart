@@ -3,13 +3,15 @@ package com.ruralmart.response;
 import com.ruralmart.enums.Category;
 import com.ruralmart.enums.ProductStatus;
 
+import java.math.BigDecimal;
+
 public class ProductResponse {
 
     private Long id;
     private String name;
     private String description;
     private Category category;
-    private double price;
+    private BigDecimal price;
     private int stock;
     private String brand;
     private String unit;
@@ -24,7 +26,7 @@ public class ProductResponse {
                            String name,
                            String description,
                            Category category,
-                           double price,
+                           BigDecimal price,
                            int stock,
                            String brand,
                            String unit,
@@ -61,7 +63,7 @@ public class ProductResponse {
         return category;
     }
 
-    public double getPrice() {
+    public BigDecimal getPrice() {
         return price;
     }
 
@@ -105,7 +107,7 @@ public class ProductResponse {
         this.category = category;
     }
 
-    public void setPrice(double price) {
+    public void setPrice(BigDecimal price) {
         this.price = price;
     }
 
