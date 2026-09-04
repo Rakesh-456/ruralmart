@@ -112,4 +112,22 @@ public class GlobalExceptionHandler {
                 .status(HttpStatus.FORBIDDEN)
                 .body(ex.getMessage());
     }
+
+    @ExceptionHandler(OrderCancellationException.class)
+    public ResponseEntity<String> handleOrderCancellation(
+            OrderCancellationException ex) {
+
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(ex.getMessage());
+    }
+
+    @ExceptionHandler(OrderStatusException.class)
+    public ResponseEntity<String> handleOrderStatus(
+            OrderStatusException ex) {
+
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(ex.getMessage());
+    }
 }

@@ -1,6 +1,7 @@
 package com.ruralmart.controller;
 
 import com.ruralmart.dto.OrderRequest;
+import com.ruralmart.dto.OrderStatusRequest;
 import com.ruralmart.response.OrderResponse;
 import com.ruralmart.service.OrderService;
 import jakarta.validation.Valid;
@@ -62,5 +63,15 @@ public class OrderController {
             @PathVariable Long orderId) {
 
         return orderService.cancelOrder(orderId);
+    }
+
+    @PatchMapping("/{orderId}/status")
+    public OrderResponse updateOrderStatus(
+            @PathVariable Long orderId,
+            @Valid @RequestBody OrderStatusRequest request) {
+
+        return orderService.updateOrderStatus(
+                orderId,
+                request.getStatus());
     }
 }

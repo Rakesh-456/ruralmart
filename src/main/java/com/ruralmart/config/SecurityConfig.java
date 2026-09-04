@@ -82,9 +82,11 @@ public class SecurityConfig {
                         .requestMatchers("/api/auth/**").permitAll()
                         .requestMatchers("/api/cart/**")
                         .hasAuthority("CUSTOMER")
+                        .requestMatchers(HttpMethod.PATCH, "/api/orders/*/status")
+                        .hasAuthority("ADMIN")
                         .requestMatchers("/api/orders/**")
                         .hasAuthority("CUSTOMER")
-                    //  .requestMatchers("/error").permitAll()   // NEW - let real error bodies (400, 500, etc.) through untouched
+                        .requestMatchers("/error").permitAll()   // NEW - let real error bodies (400, 500, etc.) through untouched
 
                         .requestMatchers(HttpMethod.GET, "/api/products/my-shop").hasAuthority("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/products/dashboard").hasAuthority("ADMIN")

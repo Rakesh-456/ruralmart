@@ -10,6 +10,8 @@ import com.ruralmart.entity.User;
 import com.ruralmart.enums.OrderStatus;
 import com.ruralmart.enums.PaymentMethod;
 import com.ruralmart.enums.PaymentStatus;
+import com.ruralmart.exception.OrderCancellationException;
+import com.ruralmart.exception.OrderStatusException;
 import com.ruralmart.repository.CartRepository;
 import com.ruralmart.repository.OrderRepository;
 import com.ruralmart.repository.UserRepository;
@@ -364,14 +366,19 @@ public class OrderServiceImpl implements OrderService {
                     "You cannot cancel this order");
         }
 
+        if (order.getOrderStatus() == OrderStatus.SHIPPED) {
+            throw new OrderCancellationException(
+                    "Shipped order cannot be cancelled");
+        }
+
         // 4. Check whether order can be cancelled
         if (order.getOrderStatus() == OrderStatus.CANCELLED) {
-            throw new RuntimeException(
+            throw new OrderCancellationException(
                     "Order is already cancelled");
         }
 
         if (order.getOrderStatus() == OrderStatus.DELIVERED) {
-            throw new RuntimeException(
+            throw new OrderCancellationException(
                     "Delivered order cannot be cancelled");
         }
 
@@ -487,5 +494,69 @@ public class OrderServiceImpl implements OrderService {
         response.setItems(items);
 
         return response;
+    }
+
+    @Override
+    @Transactional
+    public OrderResponse updateOrderStatus(
+            Long orderId,
+            OrderStatus newStatus) {
+
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() ->
+                        new RuntimeException("Order not found"));
+
+        OrderStatus currentStatus = order.getOrderStatus();
+
+        // Cannot modify a cancelled order
+        if (currentStatus == OrderStatus.CANCELLED) {
+            throw new OrderStatusException(
+                    "Cancelled order status cannot be changed");
+        }
+
+        // Cannot modify a delivered order
+        if (currentStatus == OrderStatus.DELIVERED) {
+            throw new OrderStatusException(
+                    "Delivered order status cannot be changed");
+        }
+
+        // Cancellation is handled by customer's cancel endpoint
+        if (newStatus == OrderStatus.CANCELLED) {
+            throw new OrderStatusException(
+                    "Use the cancel order endpoint to cancel an order");
+        }
+
+        // PENDING → CONFIRMED
+        if (currentStatus == OrderStatus.PENDING) {
+
+            if (newStatus != OrderStatus.CONFIRMED) {
+                throw new OrderStatusException(
+                        "Pending order can only be confirmed");
+            }
+        }
+
+        // CONFIRMED → SHIPPED
+        else if (currentStatus == OrderStatus.CONFIRMED) {
+
+            if (newStatus != OrderStatus.SHIPPED) {
+                throw new OrderStatusException(
+                        "Confirmed order can only be shipped");
+            }
+        }
+
+        // SHIPPED → DELIVERED
+        else if (currentStatus == OrderStatus.SHIPPED) {
+
+            if (newStatus != OrderStatus.DELIVERED) {
+                throw new OrderStatusException(
+                        "Shipped order can only be delivered");
+            }
+        }
+
+        order.setOrderStatus(newStatus);
+
+        Order savedOrder = orderRepository.save(order);
+
+        return mapToResponse(savedOrder);
     }
 }
